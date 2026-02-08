@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>For My Favorite Person 🌹</title>
+
+<!-- Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+html, body {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #fff0f3;
+    font-family: 'Poppins', sans-serif;
+}
+
+.container {
+    background: white;
+    padding: 2.5rem 1.5rem;
+    border-radius: 30px;
+    text-align: center;
+    width: 85%;
+    max-width: 400px;
+    box-shadow: 0 20px 40px rgba(255, 105, 180, 0.2);
+    border: 2px solid #ffccd5;
+    z-index: 10;
+}
+
+.visuals {
+    font-size: 70px;
+}
+
+h2 {
+    font-family: 'Pacifico', cursive;
+    color: #d63384;
+    margin: 0;
+}
+
+p {
+    color: #666;
+    margin-top: 10px;
+}
+
+.btn-container {
+    margin-top: 30px;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    height: 60px;
+}
+
+.btn {
+    padding: 12px 30px;
+    border-radius: 50px;
+    border: none;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#yesBtn {
+    background: #ff477e;
+    color: white;
+}
+
+#noBtn {
+    background: #6c757d;
+    color: white;
+    position: absolute;
+}
+
+#success {
+    position: fixed;
+    inset: 0;
+    background: rgba(255,240,243,0.95);
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    text-align: center;
+}
+
+#success h1 {
+    font-family: 'Pacifico';
+    color: #ff477e;
+    font-size: 2.6rem;
+}
+
+#success p {
+    color: #d63384;
+    font-weight: 600;
+}
+
+.petal {
+    position: absolute;
+    border-radius: 150% 0 150% 0;
+    pointer-events: none;
+    z-index: 999;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="card">
+    <div class="visuals">🧸🌹</div>
+    <h2>Happy Rose Day!</h2>
+    <p>Will you be my Valentine?</p>
+
+    <div class="btn-container">
+        <button class="btn" id="yesBtn">Yes</button>
+        <button class="btn" id="noBtn">No</button>
+    </div>
+</div>
+
+<div id="success">
+    <h1>Yay! I Love You ❤️</h1>
+    <div style="font-size:100px;">💐✨</div>
+    <p>You just made my whole day</p>
+</div>
+
+<script>
+const yesBtn = document.getElementById('yesBtn');
+const noBtn = document.getElementById('noBtn');
+const card = document.getElementById('card');
+const success = document.getElementById('success');
+
+const colors = [
+  '#ff0000','#ff7a00','#ffd500',
+  '#00ff6a','#00cfff','#0057ff',
+  '#7a00ff','#ff00c8','#ff6fae',
+  '#ffffff'
+];
+
+// position No button
+function placeNo() {
+    const rect = yesBtn.getBoundingClientRect();
+    noBtn.style.left = rect.right + 20 + 'px';
+    noBtn.style.top = rect.top + 'px';
+}
+window.onload = placeNo;
+window.onresize = placeNo;
+
+// dodge No button
+function moveNo() {
+    const pad = 60;
+    gsap.to(noBtn, {
+        left: Math.random() * (window.innerWidth - pad),
+        top: Math.random() * (window.innerHeight - pad),
+        duration: 0.25,
+        ease: "power2.out"
+    });
+}
+noBtn.addEventListener('mouseover', moveNo);
+noBtn.addEventListener('touchstart', moveNo);
+
+// petals
+function createPetal() {
+    const petal = document.createElement('div');
+    petal.className = 'petal';
+    document.body.appendChild(petal);
+
+    const size = Math.random() * 18 + 10;
+    petal.style.width = size + 'px';
+    petal.style.height = size + 'px';
+    petal.style.left = Math.random() * window.innerWidth + 'px';
+    petal.style.top = '-30px';
+    petal.style.background = `hsl(${Math.random()*360},80%,70%)`;
+
+    gsap.to(petal, {
+        y: window.innerHeight + 50,
+        x: "+=" + (Math.random()*200 - 100),
+        rotation: Math.random()*360,
+        duration: Math.random()*3 + 3,
+        ease: "none",
+        onComplete: () => petal.remove()
+    });
+}
+
+// mega confetti
+function megaConfetti(duration = 20000) {
+    const end = Date.now() + duration;
+
+    (function frame() {
+        confetti({
+            particleCount: 25,
+            spread: 360,
+            startVelocity: 45,
+            gravity: 0.9,
+            ticks: 300,
+            origin: {
+                x: Math.random(),
+                y: Math.random() * 0.6
+            },
+            colors
+        });
+
+        if (Date.now() < end) {
+            requestAnimationFrame(frame);
+        }
+    })();
+}
+
+// initial blast
+function blast() {
+    confetti({
+        particleCount: 400,
+        spread: 120,
+        startVelocity: 60,
+        colors
+    });
+}
+
+// YES click
+yesBtn.onclick = () => {
+    card.style.display = 'none';
+    noBtn.style.display = 'none';
+    success.style.display = 'flex';
+
+    blast();
+    megaConfetti();
+
+    const petalRain = setInterval(createPetal, 120);
+    setTimeout(() => clearInterval(petalRain), 20000);
+};
+</script>
+
+</body>
+</html>
